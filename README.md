@@ -2,7 +2,7 @@
 
 Mod **exclusivo de cliente** para Fabric que cambia temporalmente a la mano secundaria los objetos dañados con **Reparación (Mending)** cuando recoges experiencia.
 
-Este repositorio es un fork del proyecto original de [Tobi1Craft](https://github.com/tobi1craft/repair-swapper). El objetivo de este fork es mantener el código al día con las versiones recientes de Minecraft y corregir errores. La versión configurada actualmente es **Minecraft 26.2**.
+Este repositorio es un fork del proyecto original de [Tobi1Craft](https://github.com/tobi1craft/repair-swapper). El objetivo de este fork es mantener el código al día con las versiones recientes de Minecraft y corregir errores. La versión configurada actualmente es **Minecraft 26.3**.
 
 ## Características
 
@@ -18,14 +18,14 @@ Este repositorio es un fork del proyecto original de [Tobi1Craft](https://github
 
 ## Requisitos
 
-- Minecraft **26.2**.
+- Minecraft **26.3**.
 - Fabric Loader y Fabric API.
 - Java **25**.
 - MidnightLib está incluida dentro del mod y no hace falta instalarla por separado.
 
 ## Instalación
 
-1. Instala Fabric Loader para Minecraft 26.2.
+1. Instala Fabric Loader para Minecraft 26.3.
 2. Instala Fabric API en la carpeta `mods`.
 3. Descarga el archivo JAR desde [Releases](https://github.com/Bernard2806/repair-swapper/releases) y colócalo en la misma carpeta.
 4. Inicia Minecraft con el perfil de Fabric.
@@ -38,7 +38,7 @@ Este repositorio es un fork del proyecto original de [Tobi1Craft](https://github
 - La configuración está disponible desde [Mod Menu](https://modrinth.com/mod/modmenu) (opcional) y permite ajustar:
   - la activación automática y el alcance de detección de orbes (0 para activarlo solo al recoger un orbe);
   - la demora antes de desactivar la función, en segundos (3 por defecto). El temporizador se pausa mientras estás agachado y un valor de 0 desactiva el reinicio automático;
-  - el objeto necesario en la mano principal, la prioridad de reparación, la protección del tótem, la desactivación al terminar, el indicador en pantalla, los sonidos y la lista de objetos excluidos.
+  - el objeto necesario en la mano principal, la prioridad de reparación, la protección del tótem, la desactivación al terminar, el indicador en pantalla (con un texto arcoíris animado que se puede desactivar), los sonidos y la lista de objetos excluidos.
 - Si desactivas Repair Swapper con la tecla, no se reactiva solo hasta que no queden orbes cerca.
 - Al abrir el menú de pausa, la mano secundaria vuelve a su estado original para que salir del mundo sea seguro.
 - Los avisos aparecen en verde al activar, en rojo al desactivar y en celeste cuando todo está reparado.

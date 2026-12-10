@@ -7,8 +7,8 @@ Repair Swapper es un mod **solo cliente** para Minecraft. Cambia temporalmente a
 ## Tecnologías y versiones
 
 - Java 25.
-- Minecraft 26.2, Fabric Loader y Fabric Loom con Mojang mappings (Yarn ya no se mantiene para las versiones modernas).
-- Gradle 9.7.1 mediante el wrapper del repositorio (`./gradlew` en Linux/macOS; `gradlew.bat` en Windows).
+- Minecraft 26.3, Fabric Loader y Fabric Loom con Mojang mappings (Yarn ya no se mantiene para las versiones modernas).
+- Gradle 9.8.2 mediante el wrapper del repositorio (`./gradlew` en Linux/macOS; `gradlew.bat` en Windows).
 - Fabric API y MidnightLib; MidnightLib se incluye dentro del mod mediante Gradle.
 - Versiones y nombre del artefacto: `gradle.properties` (`mod_version`, `minecraft_version`, `loader_version`, `loom_version`, `archives_base_name` y dependencias).
 - Metadatos, entrypoint y compatibilidad: `src/main/resources/fabric.mod.json`.
@@ -41,7 +41,7 @@ Al modificar el flujo de inventario, revisa cuidadosamente los índices de ranur
 
 - El workflow se ejecuta en `push` y `pull_request`, usa Java 25 y ejecuta `./gradlew build`.
 - Un push de un tag que empiece por `v` activa además la generación de un GitHub Release. El workflow adjunta el JAR normal, no los artefactos `-dev` ni `-sources`, y genera las notas automáticamente.
-- Incluye la versión de Minecraft como sufijo en `mod_version` y en el tag de release. Omite el prefijo `1.` en las versiones antiguas de Minecraft: por ejemplo, MC `1.21.6` usa `mod_version=2.0.0-21.6` y tag `v2.0.0-21.6`; MC `26.2` usa `mod_version=2.0.0-26.2` y tag `v2.0.0-26.2`.
+- Incluye la versión de Minecraft como sufijo en `mod_version` y en el tag de release. Omite el prefijo `1.` en las versiones antiguas de Minecraft: por ejemplo, MC `1.21.6` usa `mod_version=2.0.0-21.6` y tag `v2.0.0-21.6`; MC `26.3` usa `mod_version=2.1.0-26.3` y tag `v2.1.0-26.3`.
 - La publicación automática en Modrinth fue retirada. No la restaures ni agregues tokens de publicación sin una solicitud explícita.
 - El permiso `contents: write` debe permanecer limitado al job de release. No imprimas el entorno ni secretos en los logs; usa los tokens solo en el paso que los necesita.
 

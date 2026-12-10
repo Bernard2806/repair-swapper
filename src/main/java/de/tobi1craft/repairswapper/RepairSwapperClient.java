@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
@@ -27,8 +28,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Locale;
 
 public class RepairSwapperClient implements ClientModInitializer {
 
@@ -49,6 +53,7 @@ public class RepairSwapperClient implements ClientModInitializer {
     private static ItemStack previousOffhand = ItemStack.EMPTY; // item moved out of the offhand
     private static int tickCounter = 0;
     private static boolean autoSuppressed; // set after a manual disable until the orbs are gone
+    private static LocalPlayer lastPlayer;
 
     private static void tick(Minecraft client) {
         while (keyBinding.consumeClick()) {
@@ -60,8 +65,18 @@ public class RepairSwapperClient implements ClientModInitializer {
         }
         LocalPlayer player = client.player;
         if (player == null) return;
+        if (lastPlayer != null && lastPlayer != player && lastPlayer.isDeadOrDying()) {
+            reset();
+        }
+        if (!player.isAlive()) {
+            reset();
+            return;
+        }
+        lastPlayer = player;
         boolean orbsNearby = hasOrbsNearby(player);
-        if (!orbsNearby) autoSuppressed = false;
+        if (autoSuppressed && !orbsNearby && (RepairSwapperConfig.orbDetectionRange > 0 || !hasOrbsInBox(player, getOrbTouchBox(player)))) {
+            autoSuppressed = false;
+        }
 
         // Restore the offhand while paused, so leaving the world never keeps the swapped item there
         if (client.gui.screen() instanceof PauseScreen) {
@@ -84,7 +99,6 @@ public class RepairSwapperClient implements ClientModInitializer {
         if (delay != 0 && !player.isCrouching()) {
             if (tickCounter >= delay) {
                 disable(client);
-                tickCounter = 0;
                 return;
             }
             tickCounter++;
@@ -128,10 +142,13 @@ public class RepairSwapperClient implements ClientModInitializer {
     }
 
     public static void enable(Minecraft client, boolean autoTrigger) {
-        tickCounter = 0;
-        if (enabled || (autoTrigger && (!RepairSwapperConfig.auto || autoSuppressed))) return;
         LocalPlayer player = client.player;
-        if (player == null) return;
+        if (player == null || !player.isAlive() || player.isSpectator()) return;
+        if (enabled) {
+            if (autoTrigger) tickCounter = 0;
+            return;
+        }
+        if (autoTrigger && (!RepairSwapperConfig.auto || autoSuppressed)) return;
         if (!meetsMainHandRequirement(player)) {
             if (!autoTrigger)
                 showOverlayMessage(client, getMainHandRequirementKey(), WARNING_MESSAGE_COLOR);
@@ -149,6 +166,7 @@ public class RepairSwapperClient implements ClientModInitializer {
         }
         enabled = true;
         autoSuppressed = false;
+        tickCounter = 0;
         showOverlayMessage(client, "hud.repair-swapper.enabled", ENABLED_MESSAGE_COLOR);
         playSound(client, 1.4F);
     }
@@ -162,6 +180,7 @@ public class RepairSwapperClient implements ClientModInitializer {
         if (repaired) playSound(client, SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 2.0F, 0.5F));
         else playSound(client, 0.8F);
         enabled = false;
+        tickCounter = 0;
         if (swappedSlot == -1 || !canUseInventory(client, client.player, false)) return;
         swapBack(client, client.player);
     }
@@ -170,6 +189,7 @@ public class RepairSwapperClient implements ClientModInitializer {
         enabled = false;
         autoSuppressed = false;
         tickCounter = 0;
+        lastPlayer = null;
         clearSwap();
     }
 
@@ -243,7 +263,9 @@ public class RepairSwapperClient implements ClientModInitializer {
      * Compares the item in the offhand with the one swapped in, ignoring the durability it gained meanwhile.
      */
     private static boolean isSwappedItem(ItemStack stack) {
-        if (swappedStack.isEmpty() || !ItemStack.isSameItem(stack, swappedStack)) return false;
+        if (swappedStack.isEmpty() || stack.getCount() != swappedStack.getCount() || !ItemStack.isSameItem(stack, swappedStack)) {
+            return false;
+        }
         ItemStack current = stack.copy();
         ItemStack original = swappedStack.copy();
         current.setDamageValue(0);
@@ -283,7 +305,18 @@ public class RepairSwapperClient implements ClientModInitializer {
     private static boolean isRepairable(ItemStack stack) {
         return stack.isDamaged()
                 && EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP)
-                && !RepairSwapperConfig.excludedItems.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                && !isExcluded(stack);
+    }
+
+    private static boolean isExcluded(ItemStack stack) {
+        if (RepairSwapperConfig.excludedItems.isEmpty()) return false;
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        for (String entry : RepairSwapperConfig.excludedItems) {
+            if (entry == null) continue;
+            Identifier parsed = Identifier.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+            if (itemId.equals(parsed)) return true;
+        }
+        return false;
     }
 
     private static boolean isProtectedOffhand(ItemStack offhand) {
@@ -308,7 +341,22 @@ public class RepairSwapperClient implements ClientModInitializer {
 
     private static boolean hasOrbsNearby(LocalPlayer player) {
         int range = RepairSwapperConfig.orbDetectionRange;
-        return range > 0 && !player.level().getEntitiesOfClass(ExperienceOrb.class, player.getBoundingBox().inflate(range)).isEmpty();
+        return range > 0 && hasOrbsInBox(player, player.getBoundingBox().inflate(range));
+    }
+
+    private static boolean hasOrbsInBox(LocalPlayer player, AABB box) {
+        return !player.level().getEntitiesOfClass(ExperienceOrb.class, box).isEmpty();
+    }
+
+    /**
+     * Matches the vanilla pickup area used in {@code Player#aiStep()} for experience orb collisions.
+     */
+    private static AABB getOrbTouchBox(LocalPlayer player) {
+        Entity vehicle = player.getVehicle();
+        if (player.isPassenger() && vehicle != null && !vehicle.isRemoved()) {
+            return player.getBoundingBox().minmax(vehicle.getBoundingBox()).inflate(1.0, 0.0, 1.0);
+        }
+        return player.getBoundingBox().inflate(1.0, 0.5, 1.0);
     }
 
     private static int getResetDelayTicks() {
@@ -323,6 +371,8 @@ public class RepairSwapperClient implements ClientModInitializer {
 
     private static boolean canUseInventory(Minecraft client, LocalPlayer player, boolean allowPauseScreen) {
         return player != null
+                && player.isAlive()
+                && !player.isSpectator()
                 && client.gameMode != null
                 && (client.gui.screen() == null || (allowPauseScreen && client.gui.screen() instanceof PauseScreen))
                 && player.containerMenu == player.inventoryMenu
@@ -344,13 +394,13 @@ public class RepairSwapperClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         LOGGER.info("Repair Swapper initializing");
-        MidnightConfig.init(MOD_ID, RepairSwapperConfig.class);
+        MidnightConfig.register(MOD_ID, RepairSwapperConfig.class);
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
         keyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.repair-swapper.toggle",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_R,
                 category
         ));

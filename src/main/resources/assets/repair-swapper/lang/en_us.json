@@ -21,6 +21,8 @@
   "repair-swapper.midnightconfig.disableWhenRepaired": "Disable when everything is repaired",
   "repair-swapper.midnightconfig.showHud": "Show repair progress",
   "repair-swapper.midnightconfig.showHud.tooltip": "Shows the durability of the item being repaired above the offhand slot",
+  "repair-swapper.midnightconfig.rgbHud": "Rainbow progress text",
+  "repair-swapper.midnightconfig.rgbHud.tooltip": "Animates the repair progress text with flowing rainbow colors",
   "repair-swapper.midnightconfig.playSounds": "Play sounds",
   "repair-swapper.midnightconfig.excludedItems": "Excluded items",
   "repair-swapper.midnightconfig.excludedItems.tooltip": "Items that will never be swapped, e.g. minecraft:elytra",
