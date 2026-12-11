@@ -60,6 +60,9 @@ public class RepairSwapperClient implements ClientModInitializer {
         }
         LocalPlayer player = client.player;
         if (player == null) return;
+        if (swappedSlot != -1) {
+            InventoryProfilesNextCompat.suppressOffhandRefill();
+        }
         boolean orbsNearby = hasOrbsNearby(player);
         if (!orbsNearby) autoSuppressed = false;
 
@@ -211,10 +214,14 @@ public class RepairSwapperClient implements ClientModInitializer {
         if (!previousOffhand.isEmpty())
             return ItemStack.isSameItemSameComponents(current, previousOffhand) ? swappedSlot : -1;
         if (current.isEmpty()) return swappedSlot;
-        // The offhand was empty and the original slot got filled (e.g. by a picked up item), any free slot works
+        // The offhand was empty and the original slot got filled (e.g. by a picked up item); use an empty unlocked slot
+        int selectedSlot = inventory.getSelectedSlot();
         for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-            if (i != inventory.getSelectedSlot() && inventory.getItem(i).isEmpty()) return i;
+            if (i == selectedSlot || !inventory.getItem(i).isEmpty()) continue;
+            // Prefer a slot IPN does not protect, so it does not move or drop the restored item
+            if (!InventoryProfilesNextCompat.isSlotLocked(i)) return i;
         }
+        // Do not restore into an IPN-locked slot: its next scan may move the item again.
         return -1;
     }
 
@@ -235,8 +242,12 @@ public class RepairSwapperClient implements ClientModInitializer {
     }
 
     private static void swapWithOffhand(Minecraft client, LocalPlayer player, int inventorySlot) {
-        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, getMenuSlotForInventorySlot(inventorySlot),
+        int menuSlot = getMenuSlotForInventorySlot(inventorySlot);
+        int mainHandMenuSlot = inventorySlot == player.getInventory().getSelectedSlot() ? menuSlot : -1;
+        InventoryProfilesNextCompat.notifyBeforeOffhandSwap(mainHandMenuSlot);
+        client.gameMode.handleContainerInput(player.inventoryMenu.containerId, menuSlot,
                 Inventory.SLOT_OFFHAND, ContainerInput.SWAP, player);
+        InventoryProfilesNextCompat.notifyAfterInventorySwap();
     }
 
     /**
