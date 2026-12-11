@@ -21,6 +21,8 @@
   "repair-swapper.midnightconfig.disableWhenRepaired": "Desactivar cuando todo esté reparado",
   "repair-swapper.midnightconfig.showHud": "Mostrar progreso de reparación",
   "repair-swapper.midnightconfig.showHud.tooltip": "Muestra la durabilidad del objeto que se está reparando sobre la ranura de la mano secundaria",
+  "repair-swapper.midnightconfig.rgbHud": "Texto de progreso arcoíris",
+  "repair-swapper.midnightconfig.rgbHud.tooltip": "Anima el texto del progreso de reparación con colores arcoíris en movimiento",
   "repair-swapper.midnightconfig.playSounds": "Reproducir sonidos",
   "repair-swapper.midnightconfig.excludedItems": "Objetos excluidos",
   "repair-swapper.midnightconfig.excludedItems.tooltip": "Objetos que nunca se cambiarán, por ejemplo minecraft:elytra",

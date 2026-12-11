@@ -40,6 +40,9 @@ public class RepairSwapperConfig extends MidnightConfig {
     public static boolean showHud = true;
 
     @Entry()
+    public static boolean rgbHud = true;
+
+    @Entry()
     public static boolean playSounds = true;
 
     @Entry(idMode = 0)
